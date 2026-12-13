@@ -14,11 +14,10 @@ public class WavePage extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // 1. Input Warna (langsung ubah Params)
         add(new InputColor("Warna Gelombang", params.getColor(), params::setColor));
         add(Box.createRigidArea(new Dimension(0, 15)));
 
-        // 2. Slider Kecepatan Tetesan Air
+
         InputLayout speedPanel = new InputLayout();
         JLabel speedLabel = new JLabel("Frekuensi Riak");
         speedLabel.setForeground(Color.WHITE);
@@ -30,19 +29,6 @@ public class WavePage extends JPanel {
         add(speedPanel);
         add(Box.createRigidArea(new Dimension(0, 15)));
 
-        // 3. Sakelar Serial vs Parallel
-        InputLayout modePanel = new InputLayout();
-        JLabel modeLabel = new JLabel("Engine Paralel (Multi-Thread)");
-        modeLabel.setForeground(Color.WHITE);
-        JCheckBox parallelCheck = new JCheckBox("Aktif", params.isParallel());
-        parallelCheck.setForeground(Color.CYAN);
-        parallelCheck.setOpaque(false);
-        parallelCheck.addActionListener(e -> params.setParallel(parallelCheck.isSelected()));
-        modePanel.add(modeLabel, BorderLayout.WEST);
-        modePanel.add(parallelCheck, BorderLayout.EAST);
-        add(modePanel);
-
-                // 4. Tombol Batch Export 60 Frame PNG
         JButton exportBtn = new JButton("Export 60 Frame PNG (Parallel)");
         exportBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         exportBtn.addActionListener(e -> {

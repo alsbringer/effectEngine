@@ -47,7 +47,7 @@ public class ParticleEffect implements Effect {
         int[] pixels = canvas.getPixels();
         int colorRGB = params.getColor().getRGB();
 
-        // 1. Efek Motion Trail (peluruhan alpha)
+        // Efek Motion Trail (peluruhan alpha)
         renderer.execute(0, h, (startY, endY) -> {
             for (int y = startY; y < endY; y++) {
                 int row = y * w;
@@ -61,16 +61,16 @@ public class ParticleEffect implements Effect {
             }
         });
 
-        // 2. Simulasi Cincin Vortex (gaya radial ke radius cincin + gaya tangensial)
+        //Simulasi Cincin Vortex (gaya radial ke radius cincin + gaya tangensial)
         double cx = w / 2.0;
         double cy = h / 2.0;
         double targetRadius = Math.min(w, h) * 0.24;
 
         renderer.execute(0, particles.length, (startIdx, endIdx) -> {
             for (int i = startIdx; i < endIdx; i++) {
-                Particle p = particles[i];
-                double dx = p.x - cx;
-                double dy = p.y - cy;
+                Particle particle = particles[i];
+                double dx = particle.x - cx;
+                double dy = particle.y - cy;
                 double dist = Math.sqrt(dx * dx + dy * dy) + 0.001;
 
                 // Menjaga partikel mengorbit membentuk cincin berlubang di tengah
@@ -79,18 +79,18 @@ public class ParticleEffect implements Effect {
                 double ny = dy / dist;
 
                 // Gaya radial + gaya tangensial berputar
-                p.vx += (nx * radialDiff * 0.015) - (ny * 0.25);
-                p.vy += (ny * radialDiff * 0.015) + (nx * 0.25);
+                particle.vx += (nx * radialDiff * 0.015) - (ny * 0.25);
+                particle.vy += (ny * radialDiff * 0.015) + (nx * 0.25);
 
                 // Redaman kecepatan agar orbit stabil
-                p.vx *= 0.96;
-                p.vy *= 0.96;
+                particle.vx *= 0.99;
+                particle.vy *= 0.99;
 
-                p.x += p.vx;
-                p.y += p.vy;
+                particle.x += particle.vx;
+                particle.y += particle.vy;
 
-                int px = (int) p.x;
-                int py = (int) p.y;
+                int px = (int) particle.x;
+                int py = (int) particle.y;
                 if (px >= 0 && px < w && py >= 0 && py < h) {
                     pixels[py * w + px] = colorRGB;
                 }

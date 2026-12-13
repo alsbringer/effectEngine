@@ -9,7 +9,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -47,19 +46,8 @@ public class ParticlePage extends JPanel {
         add(countPanel);
         add(Box.createRigidArea(new Dimension(0, 15)));
 
-        // 3. Sakelar Serial vs Parallel
-        InputLayout modePanel = new InputLayout();
-        JLabel modeLabel = new JLabel("Engine Paralel (Multi-Thread)");
-        modeLabel.setForeground(Color.WHITE);
-        JCheckBox parallelCheck = new JCheckBox("Aktif", params.isParallel());
-        parallelCheck.setForeground(Color.CYAN);
-        parallelCheck.setOpaque(false);
-        parallelCheck.addActionListener(e -> params.setParallel(parallelCheck.isSelected()));
-        modePanel.add(modeLabel, BorderLayout.WEST);
-        modePanel.add(parallelCheck, BorderLayout.EAST);
-        add(modePanel);
 
-        // 4. Tombol Batch Export 60 Frame PNG
+
         JButton exportBtn = new JButton("Export 60 Frame PNG (Parallel)");
         exportBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         exportBtn.addActionListener(e -> {

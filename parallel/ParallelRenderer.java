@@ -38,7 +38,6 @@ public class ParallelRenderer implements Renderer {
         }
 
         try {
-            // Menunggu semua worker thread selesai sebelum frame digambar (Barrier Sync)
             executor.invokeAll(tasks);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

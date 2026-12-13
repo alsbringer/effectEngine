@@ -33,7 +33,6 @@ public class WaveEffect implements Effect {
         if (tick % interval == 0) {
             int rx = 10 + random.nextInt(Math.max(1, w - 20));
             int ry = 10 + random.nextInt(Math.max(1, h - 20));
-            // Buat area tetesan 3x3 piksel dengan amplitudo besar agar terlihat jelas
             for (int dy = -1; dy <= 1; dy++) {
                 for (int dx = -1; dx <= 1; dx++) {
                     buffer1[(ry + dy) * w + (rx + dx)] = 2500.0f;
@@ -51,7 +50,7 @@ public class WaveEffect implements Effect {
         int baseR = (baseColor >> 16) & 0xFF;
         int baseG = (baseColor >> 8) & 0xFF;
         int baseB = baseColor & 0xFF;
-        float damping = 0.985f; // Redaman lebih halus agar riak menjalar jauh
+        float damping = 0.985f;
 
         renderer.execute(1, height - 1, (startY, endY) -> {
             for (int y = startY; y < endY; y++) {
@@ -59,7 +58,7 @@ public class WaveEffect implements Effect {
                 for (int x = 1; x < width - 1; x++) {
                     int i = rowOffset + x;
                     float val = ((buffer1[i - 1] + buffer1[i + 1] +
-                                  buffer1[i - width] + buffer1[i + width]) / 2.0f) - buffer2[i];
+                                buffer1[i - width] + buffer1[i + width]) / 2.0f) - buffer2[i];
                     val *= damping;
                     buffer2[i] = val;
 
