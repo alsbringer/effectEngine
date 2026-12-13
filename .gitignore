@@ -1,0 +1,5 @@
+out/
+*.class
+output_serial/
+output_parallel/
+*.csv
