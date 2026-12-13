@@ -1,55 +1,80 @@
-EffectEngine: Evaluasi Task Granularity dan Optimasi Adaptif pada Real-Time Software Rendering
+# Optimasi Performa Real-Time Preview pada Rendering Efek Visual Menggunakan Static Partitioning, Work-Stealing, dan Adaptive Skipping
 
-• Nama: Muhammad Khadafi
-• NIM: 09021282429064
-• Mata Kuliah: Metodologi Penelitian (Teknik Informatika, Universitas Sriwijaya — 2026)
-• Repositori: https://github.com/alsbringer/effectEngine
+- **Penulis:** Muhammad Khadafi
+- **NIM:** 09021282429064
+- **Mata Kuliah:** Metodologi Penelitian
+- **Program Studi:** Teknik Informatika, Fakultas Ilmu Komputer, Universitas Sriwijaya (2026)
+- **Repositori GitHub:** [alsbringer/effectEngine](https://github.com/alsbringer/effectEngine.git)
 
-1. Ringkasan dan Kontribusi Riset
+---
 
-1.1 Masalah yang Diteliti
+## 1. Deskripsi dan Kebaruan Penelitian
 
-Simulasi fisika interaktif berbasis grafika—seperti perambatan gelombang dua dimensi dan dinamika jutaan atau puluhan ribu partikel—menuntut komputasi matematis berulang di tiap frame. Tanpa bantuan akselerasi GPU, pemrosesan berurutan pada satu jalur eksekusi (single-thread) memicu lonjakan latensi yang membuat tampilan pratinjau (preview) patah-patah.
+### 1.1 Latar Belakang Masalah
 
-1.2 Kebaruan dan Desain Eksperimen
+Pemrosesan grafis dan simulasi multimedia _real-time_—seperti perambatan gelombang 2D dan dinamika sistem partikel—memerlukan perhitungan matematis berulang pada ribuan hingga ratusan ribu elemen di setiap _frame_. Pada lingkungan komputasi yang tidak menggunakan akselerasi GPU (_CPU-bound_), eksekusi sekuensial (_single-thread_) menyebabkan lonjakan waktu komputasi (_latency_) yang menurunkan _frame rate_ secara drastis.
 
-Studi ini menguji pembagian tugas paralel serta teknik aproksimasi adaptif pada lingkungan Java SE murni dengan tiga prinsip utama:
-• Portabilitas Penuh (Zero-Dependency): Seluruh mesin render dibangun memakai pustaka bawaan Java (java.util.concurrent, java.awt, javax.swing). Beban uji dibangkitkan langsung di memori tanpa memerlukan driver grafis khusus maupun berkas dataset eksternal.
-• Isolasi Pengukuran (Apple-to-Apple): Semua strategi mengeksekusi kontrak antarmuka Renderer yang sama. Saat pengujian berjalan, animasi pratinjau dijeda otomatis agar tidak mencuri siklus CPU.
-• Analisis Kompromi Kualitas dan Kecepatan: Membandingkan metode paralel presisi penuh dengan strategi adaptive skipping untuk melihat batas efisiensi multi-core (Hukum Amdahl) serta dampaknya terhadap visual.
+### 1.2 Tujuan dan Kebaruan (Novelty)
 
-1.3 Empat Arsitektur yang Dibandingkan (package parallel)
+Penelitian eksperimental ini mengevaluasi efektivitas pembagian beban kerja paralel dan teknik komputasi adaptif pada jalur _CPU Software Rendering_. Kebaruan dan kontribusi dari rancangan sistem ini mencakup tiga aspek utama:
 
-1. SerialRenderer (Acuan Dasar): Menjalankan tugas berurutan pada satu thread (1.00x).
-2. ParallelRenderer (Static Partitioning): Membagi rentang indeks sama rata ke sejumlah worker thread memakai FixedThreadPool sesuai jumlah inti logis prosesor.
-3. WorkStealingRenderer (Dynamic Load-Balancing): Memecah beban menjadi potongan kecil (micro-chunks) berbasis ForkJoinPool agar thread yang menganggur dapat mengambil sisa antrean thread lain.
-4. AdaptiveCachedRenderer (Adaptive Skipping): Memproses seluruh beban secara penuh saat ringan, dan beralih ke lompatan iterasi (step-2 skipping) ketika waktu komputasi melewati ambang batas (threshold) demi menjaga kelancaran FPS.
+- **Reproduksibilitas Tanpa Dependensi (_Zero-Dependency & Hardware-Agnostic_):** Sistem dibangun sepenuhnya menggunakan pustaka standar Java SE (`java.util.concurrent`, `java.awt`, `javax.swing`) tanpa memerlukan pustaka eksternal, _driver_ GPU spesifik, maupun _dataset_ dari luar. Seluruh beban pengujian dibangkitkan secara prosedural di memori (_synthetic workload_), sehingga eksperimen bersifat portabel dan dapat dijalankan langsung di berbagai sistem operasi maupun spesifikasi perangkat keras.
+- **Komparasi Terisolasi Berbasis Kontrak Tunggal (_Apple-to-Apple_):** Keempat metode rendering mengimplementasikan antarmuka `Renderer` yang identik. Saat pengujian berlangsung, sistem otomatis menjeda animasi pratinjau guna mencegah interferensi _thread_ latar belakang dan menjamin validitas pengukuran.
+- **Analisis _Quality-vs-Performance Trade-Off_:** Mengukur secara kuantitatif batasan efisiensi _multi-core_ sesuai Hukum Amdahl dengan membandingkan metode paralel presisi penuh (_lossless_) terhadap metode aproksimasi berbasis ambang batas waktu render (_adaptive skipping_).
 
-5. Panduan Menjalankan dan Membaca Hasil
+### 1.3 Arsitektur Metode yang Diuji (`package parallel`)
 
-2.1 Cara Eksekusi
+1. **`SerialRenderer` (_Baseline_):** Eksekusi berurutan pada 1 _thread_ sebagai titik acuan dasar (`1.00x`).
+2. **`ParallelRenderer` (_Static Partitioning_):** Pembagian rentang kerja sama rata menggunakan `FixedThreadPool` sesuai jumlah _logical CPU cores_ yang terdeteksi.
+3. **`WorkStealingRenderer` (_Dynamic Load-Balancing_):** Dekomposisi tugas menjadi potongan berbutir halus (_micro-chunks_) berbasis `ForkJoinPool` dan `RecursiveAction` untuk menyeimbangkan beban antar-_thread_ secara dinamis.
+4. **`AdaptiveCachedRenderer` (_Adaptive Threshold Skipping_):** Optimasi adaptif yang memproses 100% beban saat waktu render ringan, dan otomatis mengurangi iterasi komputasi (_step-2 skipping_) ketika beban melewati ambang batas (_threshold_) guna mempertahankan _frame rate_ tinggi dengan kompromi aproksimasi visual (_interlacing / motion trail_).
 
-Pastikan JDK 11 ke atas sudah terpasang pada sistem Anda:
-• Windows (Antarmuka Grafis): Klik ganda berkas run.bat untuk mengompilasi src/ dan membuka aplikasi.
-• Windows (Pengujian Konsol): Klik ganda berkas run_benchmark.bat untuk menjalankan seluruh skenario uji otomatis dan menyimpan hasil ke benchmark_cli_results.csv.
-• Melalui IDE: Buka folder proyek dan jalankan metode main pada src/Main.java.
-• Linux / macOS:bash
-mkdir -p out && javac -d out $(find src -name "\*.java") && java -cp out Main
-Gunakan kode dengan hati-hati.
+---
 
-2.2 Langkah Evaluasi dan Interpretasi Metrik
+## 2. Panduan Eksekusi dan Evaluasi Hasil
 
-A. Tab LIVE PREVIEW (Pengamatan Visual)
+### 2.1 Cara Menjalankan Aplikasi
 
-• Atur jenis simulasi (Wave atau Particle) serta parameter beban pada panel kiri.
-• Gunakan empat pilihan tombol di bagian bawah kanvas untuk mengganti arsitektur renderer secara langsung dan membandingkan waktu render (ms), estimasi FPS, serta jejak visualnya.
+Pastikan **Java Development Kit (JDK) versi 11 atau lebih baru** telah terpasang pada perangkat Anda.
 
-B. Tab BENCHMARK & ANALYSIS (Pengukuran Otomatis)
+- **Windows (Antarmuka Grafis):**  
+  Klik ganda berkas `run.bat`. Skrip akan mengompilasi seluruh kode sumber di direktori `src/` ke dalam folder `out/` dan langsung membuka antarmuka aplikasi.
+- **Windows (Pengujian Konsol):**  
+  Klik ganda berkas `run_benchmark.bat` untuk menjalankan seluruh skenario pengujian tanpa membuka antarmuka grafis. Hasil pengukuran akan dicetak langsung di konsol dan otomatis disimpan ke berkas `benchmark_cli_results.csv`.
+- **Melalui IDE (NetBeans / IntelliJ IDEA / VS Code):**  
+  Buka direktori proyek ini, lalu jalankan metode `main` pada berkas `src/Main.java`.
+- **Linux / macOS (Terminal):**
+    ```bash
+    mkdir -p out && javac -d out \$(find src -name "*.java") && java -cp out Main
+    ```
 
-• Buka tab BENCHMARK & ANALYSIS di kanan atas untuk melihat jumlah Logical CPU Cores dan kapasitas Max JVM Heap perangkat Anda.
-• Tekan Start Analysis untuk menjalankan pemanasan JVM (15 frame) diikuti pengukuran 40 frame pada tiga beban uji (Light Particle 10K, Heavy Particle 120K, dan Wave Grid 800x450).
-• Arti Kolom Tabel:
-• Avg Render (ms): Rata-rata waktu komputasi per frame (semakin kecil semakin cepat).
-• Speedup (x): Rasio percepatan dibanding eksekusi serial (Waktu Serial / Waktu Metode).
-• Efficiency (%): Efektivitas penggunaan inti prosesor ((Speedup / Jumlah Core) × 100%). Nilai di atas 100% pada mode Adaptive terjadi karena pengurangan total operasi per frame.
-• Gunakan tombol Export Results to CSV untuk mengunduh tabel hasil, atau jalankan bench.Benchmark untuk menguji kecepatan ekspor massal 100 frame PNG.
+### 2.2 Langkah Pengujian dan Interpretasi Metrik
+
+Antarmuka sebelah kanan menyediakan dua panel navigasi utama untuk mengamati perilaku sistem:
+
+#### A. Tab `LIVE PREVIEW` (Observasi Visual & Telemetri Real-Time)
+
+- Gunakan panel kontrol di sisi kiri untuk memilih jenis simulasi (**Wave** atau **Particle**) dan menyesuaikan parameter beban kerja.
+- Pilih salah satu dari empat tombol radio di bagian bawah kanvas untuk mengganti arsitektur _renderer_ secara langsung.
+- Bilah telemetri di bagian atas kanvas menampilkan waktu komputasi murni per _frame_ (`Render ms`) dan estimasi kecepatan (`Est. FPS`), sekaligus memperlihatkan perbedaan visual antara metode presisi penuh (_Static Parallel / Work-Stealing_) dan metode aproksimasi (_Adaptive Cache_).
+
+#### B. Tab `BENCHMARK & ANALYSIS` (Pengujian Kuantitatif Otomatis)
+
+- Klik tab **BENCHMARK & ANALYSIS** di bagian kanan atas untuk melihat informasi spesifikasi perangkat keras yang terdeteksi (_Logical CPU Cores_ dan _Max JVM Heap_).
+- Klik tombol **Start Analysis**. Sistem akan mengunci tab pratinjau, melakukan pemanasan JVM (_JVM Warm-up_ sebanyak 15 _frame_), lalu menghitung rata-rata waktu render dari 40 _frame_ pada tiga skenario beban kerja (**Light Particle 10K**, **Heavy Particle 120K**, dan **Wave Grid 800x450**).
+
+**Interpretasi Tabel Evaluasi:**
+
+| Metrik                | Keterangan                                                                                                                                                                                                                                                                |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`Avg Render (ms)`** | Rata-rata waktu komputasi per _frame_ dalam milidetik (nilai lebih kecil menunjukkan eksekusi lebih cepat).                                                                                                                                                               |
+| **`Speedup (x)`**     | Rasio percepatan relatif terhadap _baseline_ sekuensial (`Waktu Serial / Waktu Metode`). Metrik relatif ini tetap konsisten untuk mengevaluasi skalabilitas algoritma meskipun dijalankan pada prosesor dengan spesifikasi berbeda.                                       |
+| **`Efficiency (%)`**  | Efektivitas pemanfaatan inti prosesor (`(Speedup / Jumlah Core) × 100%`). Pada metode _Adaptive Cache_, nilai efisiensi dapat melampaui 100% (_super-linear speedup_) akibat pengurangan jumlah operasi komputasi per _frame_, bukan semata-mata penambahan _core_ fisik. |
+
+- **Kesimpulan Otomatis & Ekspor Data:** Panel _Auto-Insight_ di bagian bawah akan merangkum metode tercepat untuk setiap skenario. Seluruh data tabel dapat diunduh ke dalam berkas `.csv` melalui tombol **Export Results to CSV**.
+
+---
+
+## 3. Pengujian Mode Konsol & Batch Asset Export (`bench.Benchmark`)
+
+Selain melalui antarmuka grafis, pengujian dapat dijalankan melalui `run_benchmark.bat` (atau menjalankan `src/bench/Benchmark.java`). Mode ini mengeksekusi ketiga skenario _real-time rendering_ serta menghasilkan berkas laporan `benchmark_cli_results.csv` secara otomatis.
